@@ -149,7 +149,7 @@ export function Stage({ count, scene, tone, read, label, box, pin }: {
         {plan && box && <div key={plan.boxes.map((b) => b.id).join()} className="dot-labels pointer-events-none absolute inset-0">{plan.boxes.map((b, i) => <div key={`${b.id}-${i}`} className="absolute" style={{ left: b.x, top: b.y, width: b.w, height: b.h }}>{box(b)}</div>)}</div>}
       </div>
       <div inert={scene.kind === "one"} className={`mt-3 flex shrink-0 items-start gap-4 border-t border-line pt-3 ${scene.kind === "one" ? "invisible" : ""} ${pin ? "sticky bottom-0 z-10 h-[124px] bg-canvas pb-4" : "h-[104px] [@media(max-height:700px)]:h-[76px] max-lg:[@media(max-height:700px)]:pe-14"}`}>
-        <div className="h-full min-w-0 flex-1" aria-live="polite"><div key={open?.voice.id} className="h-full overflow-y-auto overscroll-contain pb-2" tabIndex={open ? 0 : undefined}>
+        <div className="h-full min-w-0 flex-1" aria-live="polite"><div key={open?.voice.id} className="h-full overflow-y-auto pb-2" tabIndex={open ? 0 : undefined}>
           {open ? (
             <>
               <p lang="en" dir="auto" className="text-[15px] leading-snug">{open.voice.text}</p>

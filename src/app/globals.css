@@ -41,9 +41,6 @@ html[lang="he"] {
 
 @layer base {
   html { scroll-padding-top: 90px; color-scheme: dark; }
-  /* The opening story on touch screens: one swipe stops at each step. 26px = scroll padding minus the 64px header. */
-  @media (pointer: coarse) { html:has(.story-stop) { scroll-snap-type: y proximity; } }
-  .story-stop { position: absolute; height: 1px; width: 1px; margin-top: 26px; scroll-snap-align: start; scroll-snap-stop: always; }
   body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--body-font); overflow-x: clip; }
   h1, h2, h3 { font-family: var(--display-font); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
   html[lang="he"] :is(h1, h2, h3) { letter-spacing: -0.015em; line-height: 1.12; }

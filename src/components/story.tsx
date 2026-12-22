@@ -12,16 +12,19 @@ const STAY = 900;
 export function Story({ steps, stage, end, slow }: { slow?: boolean; steps: { id: string; text: ReactNode }[]; stage: (step: number) => ReactNode; /** Button text on the last step: what comes after the story. */ end: string }) {
   const { t } = useLang();
   const box = useRef<HTMLElement>(null);
+  const pinned = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const n = steps.length;
-  // Length of one step in dvh, and how much of a step the last one stays before the page moves on.
+  // Length of one step in svh, and how much of a step the last one stays before the page moves on.
   const len = slow ? 90 : 60, hold = slow ? 0.6 : 0;
+  // How far the page scrolls while the stage stays in place. Taken from the page itself: the window height changes when a phone hides its address bar.
+  const travel = () => (box.current?.offsetHeight ?? 0) - (pinned.current?.offsetHeight ?? 0);
   useEffect(() => {
     let id = 0;
     const read = () => {
       const r = box.current?.getBoundingClientRect();
       if (!r) return;
-      const one = Math.max(1, (r.height - innerHeight + 64) / (n - 1 + hold));
+      const one = Math.max(1, travel() / (n - 1 + hold));
       setAt(Math.min(n - 1, Math.max(0, Math.round((64 - r.top) / one))));
     };
     const on = () => {
@@ -37,7 +40,7 @@ export function Story({ steps, stage, end, slow }: { slow?: boolean; steps: { id
       removeEventListener("resize", on);
     };
   }, [n, hold]);
-  // Mouse and trackpad: scrolling down waits a moment at each step. Touch gets the same from scroll snap in globals.css.
+  // Mouse and trackpad: scrolling down waits a moment at each step. A finger always scrolls the page itself.
   useEffect(() => {
     const el = box.current;
     if (!slow || !el) return;
@@ -55,14 +58,13 @@ export function Story({ steps, stage, end, slow }: { slow?: boolean; steps: { id
       id = there ? 0 : requestAnimationFrame(glide);
     };
     const wheel = (e: WheelEvent) => {
-      // Scroll snap is on there, and the two would pull against each other.
       if (matchMedia("(pointer: coarse)").matches) return stop();
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (e.deltaY <= 0) return stop();
       // An open review that still has text below scrolls by itself.
       const inner = (e.target as Element).closest(".overflow-y-auto");
       if (inner && inner.scrollTop + inner.clientHeight < inner.scrollHeight - 1) return;
-      const b = el.getBoundingClientRect(), start = scrollY + b.top - 64, one = (b.height - innerHeight + 64) / (n - 1 + hold);
+      const b = el.getBoundingClientRect(), start = scrollY + b.top - 64, one = travel() / (n - 1 + hold);
       const here = Math.min(n - 1, Math.max(0, Math.floor((scrollY - start + 3) / one)));
       const time = performance.now();
       if (here !== step) [since, step] = [step < 0 || here < step ? -Infinity : time, here];
@@ -86,13 +88,13 @@ export function Story({ steps, stage, end, slow }: { slow?: boolean; steps: { id
   }, [slow, n, hold]);
   const next = () => {
     const r = box.current!.getBoundingClientRect();
-    const top = at === n - 1 ? r.bottom - 64 : r.top - 64 + ((at + 1) / (n - 1 + hold)) * (r.height - innerHeight + 64);
+    const top = at === n - 1 ? r.bottom - 64 : r.top - 64 + ((at + 1) / (n - 1 + hold)) * travel();
     scrollTo({ top: scrollY + top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   return (
-    <section ref={box} className="relative" style={{ height: `calc(${100 + (n - 1 + hold) * len}dvh - 4rem)` }}>
-      {slow && steps.map((s, i) => <span key={s.id} aria-hidden="true" className="story-stop" style={{ top: `${i * len}dvh` }} />)}
-      <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden">
+    <section ref={box} className="relative" style={{ height: `calc(${100 + (n - 1 + hold) * len}svh - 4rem)` }}>
+      {/* svh, not dvh: dvh changes in the middle of a swipe when a phone hides its address bar, and the page would jump. */}
+      <div ref={pinned} className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden">
         <div className="wrap grid h-full grid-rows-[auto_minmax(0,1fr)] gap-x-14 gap-y-5 pb-4 pt-6 max-lg:[@media(max-height:700px)]:gap-y-2 max-lg:[@media(max-height:700px)]:pb-1 max-lg:[@media(max-height:700px)]:pt-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-1 lg:py-10">
           <div className="lg:self-center">
             <div className="grid">
