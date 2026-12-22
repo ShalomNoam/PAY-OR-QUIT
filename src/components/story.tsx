@@ -40,7 +40,7 @@ export function Story({ steps, stage, end, slow }: { slow?: boolean; steps: { id
       removeEventListener("resize", on);
     };
   }, [n, hold]);
-  // Mouse and trackpad: scrolling down waits a moment at each step. A finger always scrolls the page itself.
+  // Mouse and trackpad: scrolling down waits a moment at each step. Touch has its own rule below.
   useEffect(() => {
     const el = box.current;
     if (!slow || !el) return;
@@ -86,6 +86,47 @@ export function Story({ steps, stage, end, slow }: { slow?: boolean; steps: { id
       el.removeEventListener("wheel", wheel);
     };
   }, [slow, n, hold]);
+  // Touch: one swipe moves one step, however long or fast it is. The stage stays in place anyway, so nothing visible is held back.
+  // Before the first step and after the last one the page scrolls as usual.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let y0 = 0, x0 = 0, mode: "new" | "page" | "step" | "done" = "page", goal = 0, went = -Infinity;
+    const start = (e: TouchEvent) => {
+      mode = e.touches.length === 1 ? "new" : "page";
+      [x0, y0] = [e.touches[0].clientX, e.touches[0].clientY];
+    };
+    const move = (e: TouchEvent) => {
+      if (mode === "page") return;
+      const dy = y0 - e.touches[0].clientY, dx = x0 - e.touches[0].clientX, dir = Math.sign(dy);
+      const top = el.getBoundingClientRect().top - 64, one = travel() / (n - 1 + hold);
+      if (mode === "new") {
+        if (!dy && !dx) return;
+        // While the last move is still running, count from where it is going. -1 is just above the story.
+        const here = performance.now() - went < 700 ? goal : top > 2 ? -1 : Math.min(n - 1, Math.round(-top / one));
+        const to = here + dir;
+        const inner = (e.target as Element).closest(".overflow-y-auto");
+        const reads = inner && (dir > 0 ? inner.scrollTop + inner.clientHeight < inner.scrollHeight - 1 : inner.scrollTop > 0);
+        const far = here < 0 && top > innerHeight * 0.6, past = -top > travel() + 2;
+        if (!e.cancelable || Math.abs(dx) > Math.abs(dy) || reads || far || past || to < 0 || to > n - 1) {
+          mode = "page";
+          return;
+        }
+        [mode, goal] = ["step", to];
+      }
+      if (e.cancelable) e.preventDefault();
+      if (mode === "step" && Math.abs(dy) > 24) {
+        [mode, went] = ["done", performance.now()];
+        scrollTo({ top: scrollY + top + goal * one, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      }
+    };
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", move, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+    };
+  }, [n, hold]);
   const next = () => {
     const r = box.current!.getBoundingClientRect();
     const top = at === n - 1 ? r.bottom - 64 : r.top - 64 + ((at + 1) / (n - 1 + hold)) * travel();
