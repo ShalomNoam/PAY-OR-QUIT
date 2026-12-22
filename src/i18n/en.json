@@ -174,5 +174,7 @@
   "video.soon": "The video will be here soon.",
   "video.label": "Video: the project in a few minutes",
   "video.demo": "Open the live demo",
-  "about.newTab": "opens in a new tab"
+  "about.newTab": "opens in a new tab",
+  "new.note": "Based on {n} recent reviews. This report is saved only in this browser tab.",
+  "new.rules": "The reasons were found by keywords, without AI, so they are less accurate than in the rest of the demo."
 }

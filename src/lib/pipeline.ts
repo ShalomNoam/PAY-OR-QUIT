@@ -1,13 +1,16 @@
-import { join, negatives, painMap, quitters } from "./aggregate";
+import { join, negatives, painMap, quitters, sampleMix } from "./aggregate";
 import { aiEnabled } from "./ai/client";
 import { classifyWithAi } from "./ai/classify";
-import { writePlan } from "./ai/plan";
+import { planReviews, writePlan } from "./ai/plan";
 import { AppError } from "./errors";
+import { canSave } from "./features";
+import type { GameView } from "./game-view";
 import { buildReport } from "./report";
 import { classifyByRules } from "./rules";
 import type { Send } from "./sse";
 import { storage } from "./storage";
 import { fetchAppStoreReviews, fetchLatest, fetchPlayReviews, getApp, StoreError } from "./stores";
+import { voicesIn } from "./voices";
 import type { Classification, Engine, Game, Platform, Report, Review, Scan } from "./types";
 
 export const SCAN_SIZE = 100;
@@ -115,15 +118,21 @@ export async function analyzeGame(platform: Platform, storeId: string, send: Sen
   // Same publisher as a Zynga game in the library, or Zynga in the name: Zynga. Every other game is a competitor.
   const ours = /zynga/i.test(app.publisher) || (await db.games()).some((g) => g.group === "zynga" && g.publisher === app.publisher);
   const game: Game = { id, name: app.name, publisher: app.publisher, icon: app.icon, playId: platform === "play" ? storeId : null, appStoreId: platform === "appstore" ? storeId : null, rating: app.rating, ratingsCount: app.ratingsCount, group: ours ? "zynga" : "competitor", tags: [] };
-  await db.saveGame(game);
-  await db.saveReviews(id, reviews);
-  await db.saveClassifications(id, cls);
   let report: Report = buildReport(id, reviews, cls, { engine });
   if (engine === "ai") {
     // The labels are already paid for, so a failed extra step only means the hand-written idea is shown.
     const plan = await writePlan(app.name, report, join(reviews, cls)).catch((e) => (console.error(e), null));
     report = { ...report, plan };
   }
+  if (!canSave(process.env)) {
+    // Saving would last only as long as this one server, so the visitor gets the whole result instead.
+    const x = join(reviews, cls);
+    const view: GameView = { game, report: publicReport(report), voices: voicesIn(report, x), mix: report.plan ? sampleMix(planReviews(x, report.plan.read)) : null };
+    return send("done", { gameId: id, view });
+  }
+  await db.saveGame(game);
+  await db.saveReviews(id, reviews);
+  await db.saveClassifications(id, cls);
   await db.saveReport(report);
   send("done", { gameId: id });
 }

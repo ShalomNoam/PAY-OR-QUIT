@@ -30,7 +30,7 @@ Add `--games=wordscapes,royal-match` to limit any command. A repeated `ai` run s
 
 JSON files in `data/` by default. Set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` to use Supabase, after running `supabase/schema.sql` once. With Supabase on, run `fetch` and the report commands again to fill it.
 
-A serverless host such as Vercel has no writable disk, so use Supabase there. With files only, scans, new games and cost limits would last only as long as one server process.
+On Vercel without Supabase nothing can be saved. A newly analyzed game is sent to the visitor's browser and lasts as long as that tab. Refreshing a library game is hidden. Chat and translation appear once `ANTHROPIC_API_KEY` is set there. Each server then counts the usage limits for itself, so set a spend limit on the API workspace too.
 
 ## Where things are
 

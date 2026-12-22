@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Key } from "@/i18n";
 import type { StoreApp } from "@/lib/stores";
+import { keepView, type GameView } from "@/lib/game-view";
 import type { LibraryCard } from "@/lib/types";
 import { LLink, useLang, withLang } from "./lang";
 import { Steps, type Prog } from "./progress";
@@ -47,7 +48,9 @@ export function Search({ cards }: { cards: LibraryCard[] }) {
         if (!alive.current) return;
         if (e.event === "done") {
           setJob({ app, at: { step: "done" } });
-          router.push(withLang(`/game/${(e.data as { gameId: string }).gameId}`, document.documentElement.lang === "he" ? "he" : "en"));
+          const { gameId, view } = e.data as { gameId: string; view?: GameView };
+          if (view) keepView(view);
+          router.push(withLang(`/game/${view ? "new" : gameId}`, document.documentElement.lang === "he" ? "he" : "en"));
         } else setJob({ app, at: e.data as Prog });
       });
     } catch (e) {

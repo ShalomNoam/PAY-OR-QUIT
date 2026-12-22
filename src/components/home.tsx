@@ -4,7 +4,6 @@ import { perHundred, rankTopics, shareOf, sortCards, leaveRate } from "@/lib/agg
 import { groupBy, type Box, type Scene } from "@/lib/dots";
 import { TOPICS, topicOf, type Complaint, type LibraryCard, type Topic } from "@/lib/types";
 import type { Voice } from "@/lib/voices";
-import { useFeatures } from "./features";
 import { Search } from "./search";
 import { LLink, useLang } from "./lang";
 import { GameIcon } from "./ui";
@@ -20,7 +19,6 @@ const SORTS = ["rate", "name"] as const;
 /** `reasons` holds one entry per dot, for each game in the order of `cards`. */
 export function Home({ cards, reasons, example }: { cards: LibraryCard[]; reasons: (Complaint | null)[][]; example: { dot: number; text: string; game: string } }) {
   const { t, lang, num, pct, cname } = useLang();
-  const { analyze } = useFeatures();
   const [sort, setSort] = useState<(typeof SORTS)[number]>("rate");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const texts = useRef(new Map<string, Promise<Voice[]>>());
@@ -116,10 +114,10 @@ export function Home({ cards, reasons, example }: { cards: LibraryCard[]; reason
         </ul>
       </section>
 
-      {analyze && <section className="mt-14" aria-labelledby="other">
+      <section className="mt-14" aria-labelledby="other">
         <h2 data-reveal id="other" className="mb-5 text-xl sm:text-2xl">{t("view.other")}</h2>
         <Search cards={cards} />
-      </section>}
+      </section>
       </div>
     </>
   );

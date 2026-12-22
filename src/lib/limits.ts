@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
 import { AppError } from "./errors";
+import { canSave } from "./features";
 import { storage } from "./storage";
 
 const env = (k: string, d: number) => Number(process.env[k]) || d;
 export const LIMITS = { analyze: 5, scan: 10, chat: 30 } as const;
-const globalCap = { analyze: () => env("MAX_DAILY_ANALYSES", 40), scan: () => env("MAX_DAILY_SCANS", 200), chat: () => env("MAX_DAILY_CHATS", 500), translate: () => env("MAX_DAILY_TRANSLATIONS", 500) };
+/** Without a database each server counts for itself, so the daily caps start lower. The real ceiling is the credit on the API account. */
+const cap = (saved: number, alone: number) => (canSave(process.env) ? saved : alone);
+const globalCap = { analyze: () => env("MAX_DAILY_ANALYSES", cap(40, 10)), scan: () => env("MAX_DAILY_SCANS", 200), chat: () => env("MAX_DAILY_CHATS", cap(500, 100)), translate: () => env("MAX_DAILY_TRANSLATIONS", cap(500, 100)) };
 
 /** The address is hashed with a secret and only lives inside a counter key. */
 function who(req: Request) {

@@ -5,6 +5,7 @@ import type { Key } from "@/i18n";
 import { shareOf, trendOf } from "@/lib/aggregate";
 import { groupBy, type Box, type Scene } from "@/lib/dots";
 import { topicOf, type Action, type Complaint, type Game, type Plan, type Quote, type Report, type Scan } from "@/lib/types";
+import type { Mix } from "@/lib/game-view";
 import type { Voice } from "@/lib/voices";
 import { useFeatures } from "./features";
 import { useLang } from "./lang";
@@ -15,7 +16,6 @@ import { Legend, Stage, TOPIC_BG, TOPIC_TEXT, toneOf, type Tone } from "./stage"
 import { Story } from "./story";
 
 const SMALL_QUIT = 30;
-export type Mix = { total: number; leaving: number; other: number };
 export function GameReport({ game, report: r, voices, mix }: { game: Game; report: Report; voices: Voice[]; /** Who the action plan was written from. */ mix: Mix | null }) {
   const { t, lang, num, pct, cname } = useLang();
   const top = r.top;
