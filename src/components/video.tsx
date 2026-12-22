@@ -14,7 +14,7 @@ export function VideoPage() {
       <div className="mx-auto max-w-5xl">
         <h1 className="mt-14 text-[clamp(2.75rem,8vw,5.5rem)] !leading-[0.98] sm:mt-20">{t("video.title")}</h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl">{t("video.lead")}</p>
-        <div data-reveal className="card mt-10 aspect-video w-full overflow-hidden !p-0">
+        <div data-reveal className={`card mt-10 w-full overflow-hidden !p-0 ${VIDEO.src ? "aspect-[1664/1080]" : "aspect-video"}`}>
           {VIDEO.src ? (
             <video src={VIDEO.src} poster={VIDEO.poster} controls playsInline preload="metadata" aria-label={t("video.label")} className="size-full bg-forest object-contain" />
           ) : (
