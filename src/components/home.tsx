@@ -89,7 +89,9 @@ export function Home({ cards, reasons, example }: { cards: LibraryCard[]; reason
       <div className="wrap pb-10">
       <section className="pt-12" aria-labelledby="games">
         <h2 data-reveal id="games" className="text-2xl sm:text-3xl">{t("view.games")}</h2>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        {/* The library, and any other game in the stores. */}
+        <div className="mt-5"><Search cards={cards} /></div>
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div role="group" aria-label={t("filter.label")} className="flex flex-wrap gap-2">
           {FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="min-h-11 rounded-full border border-ink/35 px-4 text-sm font-semibold aria-pressed:bg-ink aria-pressed:text-canvas">{t(f === "all" ? "view.filterAll" : `filter.${f}`)} <span className="num font-normal">{num(cards.filter((c) => f === "all" || c.game.group === f).length)}</span></button>)}
         </div>
@@ -112,11 +114,6 @@ export function Home({ cards, reasons, example }: { cards: LibraryCard[]; reason
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="mt-14" aria-labelledby="other">
-        <h2 data-reveal id="other" className="mb-5 text-xl sm:text-2xl">{t("view.other")}</h2>
-        <Search cards={cards} />
       </section>
       </div>
     </>
