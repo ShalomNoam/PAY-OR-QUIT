@@ -3,6 +3,7 @@ import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { Key } from "@/i18n";
 import type { Source } from "@/lib/ai/chat";
+import { boldRuns } from "@/lib/bold";
 import { LangButton, useLang } from "./lang";
 import { postSse, RequestError } from "./sse-client";
 import { QuoteMeta, Spark } from "./ui";
@@ -20,7 +21,7 @@ const QUESTIONS: Record<"library" | "game" | "compare", Key[]> = {
 export function parts(content: string, done: boolean) {
   const [body, next = ""] = (done ? content : content.replace(/\n?\[[A-Za-z]*$/, "")).split("[Next]");
   const [reviews, ...general] = body.split("[General]");
-  return { reviews: reviews.trim(), general: general.join("").trim(), next: next.split("|").map((x) => x.trim()).filter(Boolean).slice(0, 2) };
+  return { reviews: reviews.trim(), general: general.join("").trim(), next: next.replaceAll("**", "").split("|").map((x) => x.trim()).filter(Boolean).slice(0, 2) };
 }
 export const DEFAULT_PAIR = ["words-with-friends", "scrabble-go"];
 
@@ -132,6 +133,7 @@ function Answer({ m }: { m: Msg }) {
     if (m.done && !m.sources?.some((x) => x.n === n)) return null;
     return <button key={i} type="button" disabled={!m.done} aria-expanded={open === n} aria-label={t("chat.cite", { n })} onClick={() => setOpen(open === n ? null : n)} className="num mx-0.5 inline-grid h-6 min-w-6 place-items-center rounded-full bg-lavender px-1.5 align-middle text-xs font-bold aria-expanded:bg-ink aria-expanded:text-white">{n}</button>;
   });
+  const rich = (s: string) => boldRuns(s).map((b, i) => (b.bold ? <strong key={i} className="font-semibold">{cites(b.text)}</strong> : <Fragment key={i}>{cites(b.text)}</Fragment>));
   // Consecutive "- " lines become one list; everything else stays a paragraph.
   const write = (body: string) => body.split(/\n{2,}/).filter((b) => b.trim()).map((b, i) => {
     const runs: { list: boolean; lines: string[] }[] = [];
@@ -140,7 +142,7 @@ function Answer({ m }: { m: Msg }) {
       if (runs.at(-1)?.list !== list) runs.push({ list, lines: [] });
       runs.at(-1)!.lines.push(l.replace(/^\s*[-•] /, ""));
     }
-    return <div key={i} dir="auto">{runs.map((r, k) => r.list ? <ul key={k} className="list-disc space-y-1 ps-5">{r.lines.map((l, j) => <li key={j}>{cites(l)}</li>)}</ul> : <p key={k} className="whitespace-pre-line">{cites(r.lines.join("\n"))}</p>)}</div>;
+    return <div key={i} dir="auto">{runs.map((r, k) => r.list ? <ul key={k} className="list-disc space-y-1 ps-5">{r.lines.map((l, j) => <li key={j}>{rich(l)}</li>)}</ul> : <p key={k} className="whitespace-pre-line">{rich(r.lines.join("\n"))}</p>)}</div>;
   });
   return (
     <div className="space-y-3 rounded-3xl bg-white p-5 leading-relaxed">
