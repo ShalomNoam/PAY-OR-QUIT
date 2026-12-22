@@ -8,7 +8,7 @@ const up = (en: string, he: string): Bi => ({ en, he });
 
 const IDEAS: Record<Exclude<Complaint, "other">, T> = {
   forced_ads: {
-    change: up("Cap forced ads per session, and move the rest to rewarded ads the player chooses to watch.", "להגביל את מספר הפרסומות הכפויות בכל סשן, ולהעביר את היתר לפרסומות מתגמלות שהשחקן בוחר לצפות בהן."),
+    change: up("Cap forced ads per session, and move the rest to rewarded ads the player chooses to watch.", "להגביל את מספר הפרסומות הכפויות בכל סשן ולהעביר את היתר לפרסומות מתגמלות שהשחקן בוחר לצפות בהן."),
     primary: D7,
     guardrail: up("Ad revenue per daily active user", "הכנסה מפרסומות למשתמש פעיל ביום"),
   },
@@ -23,7 +23,7 @@ const IDEAS: Record<Exclude<Complaint, "other">, T> = {
     guardrail: up("Booster revenue per daily active user", "הכנסה מחיזוקים למשתמש פעיל ביום"),
   },
   aggressive_offers: {
-    change: up("Show at most one offer when the game opens, and keep the rest in the shop with a small badge.", "להציג לכל היותר הצעה אחת בפתיחת המשחק, ולהשאיר את היתר בחנות עם סימון קטן."),
+    change: up("Show at most one offer when the game opens, and keep the rest in the shop with a small badge.", "להציג לכל היותר הצעה אחת בפתיחת המשחק ולהשאיר את היתר בחנות עם סימון קטן."),
     primary: up("Sessions per player per week", "סשנים לשחקן בשבוע"),
     guardrail: ARPDAU,
   },
@@ -33,17 +33,17 @@ const IDEAS: Record<Exclude<Complaint, "other">, T> = {
     guardrail: ARPDAU,
   },
   energy_timers: {
-    change: up("Give unlimited play for the first 20 minutes of each day, then return to normal energy.", "לתת משחק ללא הגבלה ב-20 הדקות הראשונות של כל יום, ואז לחזור לאנרגיה הרגילה."),
+    change: up("Give unlimited play for the first 20 minutes of each day, then return to normal energy.", "לתת משחק ללא הגבלה ב-20 הדקות הראשונות של כל יום ואז לחזור לאנרגיה הרגילה."),
     primary: D7,
     guardrail: up("Energy refill revenue per daily active user", "הכנסה ממילוי אנרגיה למשתמש פעיל ביום"),
   },
   lost_purchase: {
-    change: up("Check every purchase when the game opens, and deliver missing items automatically with a short message.", "לבדוק כל רכישה בפתיחת המשחק, ולהשלים אוטומטית פריטים חסרים עם הודעה קצרה."),
+    change: up("Check every purchase when the game opens, and deliver missing items automatically with a short message.", "לבדוק כל רכישה בפתיחת המשחק ולהשלים אוטומטית פריטים חסרים עם הודעה קצרה."),
     primary: up("Repeat purchase rate within 30 days", "שיעור הרכישות החוזרות תוך 30 יום"),
     guardrail: up("Refund rate", "שיעור ההחזרים"),
   },
   difficulty_spike: {
-    change: up("Smooth the levels with the highest quit rate, and ease the next try after a close loss.", "לרכך את השלבים עם שיעור הנטישה הגבוה ביותר, ולהקל על הניסיון הבא אחרי הפסד צמוד."),
+    change: up("Smooth the levels with the highest quit rate, and ease the next try after a close loss.", "לרכך את השלבים עם שיעור הנטישה הגבוה ביותר ולהקל על הניסיון הבא אחרי הפסד צמוד."),
     primary: D7,
     guardrail: up("Booster revenue per daily active user", "הכנסה מחיזוקים למשתמש פעיל ביום"),
   },
@@ -53,12 +53,12 @@ const IDEAS: Record<Exclude<Complaint, "other">, T> = {
     guardrail: ARPDAU,
   },
   bugs_crashes: {
-    change: up("Save progress after every level, and release updates to a small group before everyone else.", "לשמור התקדמות אחרי כל שלב, ולשחרר עדכונים לקבוצה קטנה לפני כולם."),
+    change: up("Save progress after every level, and release updates to a small group before everyone else.", "לשמור התקדמות אחרי כל שלב ולשחרר עדכונים לקבוצה קטנה לפני כולם."),
     primary: up("Crash-free sessions", "סשנים ללא קריסה"),
     guardrail: up("App load time", "זמן הטעינה של האפליקציה"),
   },
   matchmaking: {
-    change: up("Narrow the allowed strength gap, and show each player's level before the match.", "לצמצם את פער העוצמה המותר, ולהציג את הרמה של כל שחקן לפני המשחק."),
+    change: up("Narrow the allowed strength gap, and show each player's level before the match.", "לצמצם את פער העוצמה המותר ולהציג את הרמה של כל שחקן לפני המשחק."),
     primary: D7,
     guardrail: up("Match waiting time", "זמן ההמתנה ליריב"),
   },

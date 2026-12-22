@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import type { Key } from "@/i18n";
 import type { Source } from "@/lib/ai/chat";
 import { boldRuns } from "@/lib/bold";
+import { noCommaVav } from "@/lib/hebrew";
 import { LangButton, useLang } from "./lang";
 import { postSse, RequestError } from "./sse-client";
 import { QuoteMeta, Spark } from "./ui";
@@ -117,7 +118,7 @@ export function Chat({ names }: { names: Record<string, string> }) {
 function Answer({ m }: { m: Msg }) {
   const { t } = useLang();
   const [open, setOpen] = useState<number | null>(null);
-  const { reviews, general } = parts(m.content, !!m.done);
+  const { reviews, general } = parts(noCommaVav(m.content), !!m.done);
   const progress = (s?: Step) => {
     if (!s) return t("chat.thinking");
     if (s.kind === "read") return t("chat.read", { n: s.n ?? 0 });
