@@ -31,7 +31,7 @@ export const PROBLEM = {
 
 export const ABOUT = {
   title: b("About me", "עליי"),
-  name: b("Noam Shalom", "נעם שלום"),
+  name: b("Noam Shalom", "נועם שלום"),
   lead: b(
     "I like finding where a process breaks, and then building the thing that fixes it. I don't stop at the slide: I write the spec, define what success looks like, and bring a working product to life.",
     "אני אוהב למצוא איפה תהליך נשבר, ואז לבנות את מה שמתקן אותו. אני לא עוצר במצגת: אני כותב אפיון, מגדיר איך נראית הצלחה, ומביא מוצר שעובד לידי ביטוי.",
