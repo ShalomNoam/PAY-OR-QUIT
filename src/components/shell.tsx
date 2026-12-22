@@ -6,7 +6,7 @@ import { isProjectPage } from "@/lib/pages";
 export function Header() {
   const { t } = useLang();
   const path = usePathname();
-  const links = [["/", "nav.home"], ["/compare", "nav.compare"]] as const;
+  const links = [["/demo", "nav.home"], ["/compare", "nav.compare"]] as const;
   if (isProjectPage(path)) return null;
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-canvas">

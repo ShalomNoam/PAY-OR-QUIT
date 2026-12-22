@@ -8,7 +8,7 @@ export function VideoPage() {
   return (
     <div className="wrap pb-24">
       <div className="flex h-16 items-center justify-between gap-4">
-        <LLink href="/intro" className="pill border border-ink/20 text-sm"><span className="flip" aria-hidden="true">←</span><span dir="ltr">Pay or Quit</span></LLink>
+        <LLink href="/" className="pill border border-ink/20 text-sm"><span className="flip" aria-hidden="true">←</span><span dir="ltr">Pay or Quit</span></LLink>
         <LangButton className="border border-ink/20" />
       </div>
       <div className="mx-auto max-w-5xl">
@@ -28,7 +28,7 @@ export function VideoPage() {
             </div>
           )}
         </div>
-        <LLink href="/" className="mt-8 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">{t("video.demo")}<span className="flip" aria-hidden="true">→</span></LLink>
+        <LLink href="/demo" className="mt-8 inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">{t("video.demo")}<span className="flip" aria-hidden="true">→</span></LLink>
       </div>
     </div>
   );

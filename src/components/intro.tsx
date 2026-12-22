@@ -10,7 +10,7 @@ import { TOPICS } from "@/lib/types";
 const ROWS: { title: Key; href?: string }[] = [
   { title: "intro.problem", href: "/problem" },
   { title: "intro.video", href: "/video" },
-  { title: "intro.demo", href: "/" },
+  { title: "intro.demo", href: "/demo" },
   { title: "intro.prd", href: "/prd" },
   { title: "intro.about", href: "/about" },
 ];

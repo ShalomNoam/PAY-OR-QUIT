@@ -2,6 +2,17 @@
 
 Reads public player reviews of mobile games and shows where monetization pressure makes players say they are quitting. English and Hebrew.
 
+Live site: https://pay-or-quit.vercel.app
+
+| Page | What is there |
+|---|---|
+| [`/`](https://pay-or-quit.vercel.app) | Landing page, with links to everything below |
+| [`/problem`](https://pay-or-quit.vercel.app/problem) | The problem |
+| [`/video`](https://pay-or-quit.vercel.app/video) | Explainer video |
+| [`/demo`](https://pay-or-quit.vercel.app/demo) | The live demo |
+| [`/prd`](https://pay-or-quit.vercel.app/prd) | PRD |
+| [`/about`](https://pay-or-quit.vercel.app/about) | About me |
+
 ## Run it
 
 ```bash

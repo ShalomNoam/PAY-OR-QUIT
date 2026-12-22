@@ -36,7 +36,7 @@ export function Problem({ quote, game, games, reviews, leaving }: { quote: strin
           <p className="mt-4 max-w-3xl text-[17px] leading-relaxed sm:text-xl">{s.answer[lang]}</p>
           <p className="mt-3 text-muted">{s.facts[lang].replace("{g}", num(games)).replace("{r}", num(reviews)).replace("{l}", num(leaving))}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <LLink href="/" className="pill bg-ink font-semibold text-canvas">{t("intro.demo")}<span className="flip" aria-hidden="true">→</span></LLink>
+            <LLink href="/demo" className="pill bg-ink font-semibold text-canvas">{t("intro.demo")}<span className="flip" aria-hidden="true">→</span></LLink>
             <LLink href="/video" className="pill border border-ink/35 font-semibold">{t("intro.video")}</LLink>
           </div>
         </section>

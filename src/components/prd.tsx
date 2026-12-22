@@ -24,7 +24,7 @@ export function Prd() {
   return (
     <div className="wrap pb-24">
       <div className="flex h-16 items-center justify-between gap-4">
-        <LLink href="/intro" className="pill border border-ink/20 text-sm"><span className="flip" aria-hidden="true">←</span><span dir="ltr">Pay or Quit</span></LLink>
+        <LLink href="/" className="pill border border-ink/20 text-sm"><span className="flip" aria-hidden="true">←</span><span dir="ltr">Pay or Quit</span></LLink>
         <LangButton className="border border-ink/20" />
       </div>
       <article className="mx-auto max-w-3xl">

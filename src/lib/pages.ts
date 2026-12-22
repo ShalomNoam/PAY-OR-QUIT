@@ -3,7 +3,7 @@ import type { Bi } from "./types";
 const b = (en: string, he: string): Bi => ({ en, he });
 
 /** Pages that belong to the project itself. They have their own top bar, so the demo header and chat stay hidden. */
-export const PROJECT_PAGES = ["/intro", "/prd", "/video", "/problem", "/about"];
+export const PROJECT_PAGES = ["/", "/prd", "/video", "/problem", "/about"];
 export const isProjectPage = (path: string) => PROJECT_PAGES.some((p) => path === p || path.startsWith(`${p}/`));
 
 export const PROBLEM = {

@@ -37,7 +37,7 @@ export function About() {
         <p data-reveal className="mt-14 max-w-3xl text-xl leading-relaxed sm:text-2xl">{s.looking[lang]}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={s.linkedin} target="_blank" rel="noopener noreferrer" className="pill bg-ink font-semibold text-canvas">LinkedIn<span className="sr-only"> ({t("about.newTab")})</span></a>
-          <LLink href="/" className="pill border border-ink/35 font-semibold">{t("intro.demo")}</LLink>
+          <LLink href="/demo" className="pill border border-ink/35 font-semibold">{t("intro.demo")}</LLink>
         </div>
       </article>
     </div>
