@@ -151,7 +151,7 @@
   "prd.metric": "Main success metric",
   "slides.label": "Screens from the demo",
   "slides.go": "Show screen {n} of {m}",
-  "slides.players": "2,544 players who say they are leaving, sorted by reason",
+  "slides.players": "Every player who says they are leaving, sorted by reason",
   "slides.topics": "Four topics, one color each",
   "slides.versus": "Zynga next to its competitors",
   "slides.game": "One game: the main reason players give",
