@@ -1,0 +1,11 @@
+# Private or not needed online. This file replaces .gitignore for uploads.
+node_modules
+.next
+.git
+.claude
+.env*
+.DS_Store
+*.tsbuildinfo
+/data/runtime
+/docs-later
+/PROJECT-PROMPT.md

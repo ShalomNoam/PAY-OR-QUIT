@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pay or Quit
 
-## Getting Started
+Reads public player reviews of mobile games and shows where monetization pressure makes players say they are quitting. English and Hebrew.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
+cp .env.example .env.local   # add ANTHROPIC_API_KEY (optional, see below)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without an Anthropic key the app works on real reviews with simple keyword labels, and says so in the footer of every page. Chat and translation are off.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Library data
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does | Cost |
+|---|---|---|
+| `npm run seed -- fetch` | Downloads up to 2,000 recent reviews per game | Free |
+| `npm run seed -- preview` | Builds keyword-label reports | Free |
+| `npm run seed -- estimate` | Estimates the AI run | Free |
+| `npm run seed -- ai --yes` | AI labels (Batch API) | Paid |
+| `npm run seed -- judge --yes` | Optional: a stronger model checks a sample of 1,000 labels | Paid |
+| `npm run seed -- leaving --yes` | A stronger model checks every review marked as leaving and removes wrong marks | Paid, about $0.70 for the full library |
+| `npm run seed -- plan --yes` | What to do for each game, with the reviews behind it | Paid |
 
-## Learn More
+Add `--games=wordscapes,royal-match` to limit any command. A repeated `ai` run skips reviews that already have AI labels, and continues a batch that was interrupted.
 
-To learn more about Next.js, take a look at the following resources:
+## Storage
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+JSON files in `data/` by default. Set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` to use Supabase, after running `supabase/schema.sql` once. With Supabase on, run `fetch` and the report commands again to fill it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A serverless host such as Vercel has no writable disk, so use Supabase there. With files only, scans, new games and cost limits would last only as long as one server process.
 
-## Deploy on Vercel
+## Where things are
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/lib/aggregate.ts`: every number (shares, timeline, status). Tested in `tests/`.
+- `src/lib/ai/`: labels, action plans, chat.
+- `src/lib/pipeline.ts`: scan and new-game analysis.
+- `src/lib/limits.ts`: daily and hourly limits.
+- `src/i18n/`: all interface text. A test checks that both languages have the same keys.

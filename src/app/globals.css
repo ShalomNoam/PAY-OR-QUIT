@@ -1,26 +1,103 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--body-font);
+  --font-display: var(--display-font);
+  --radius-card: 28px;
+}
+/* A deep indigo page with soft colored light behind it, and one color per topic: coral ads, amber payments, violet bugs, blue the game itself.
+   The four topic colors were checked on this page to stay apart for color-blind readers; check again before changing one.
+   On a dark page the topic colors are bright enough for text too, so each -ink shade is the color itself. */
+@theme {
+  --color-canvas: #1c1730;
+  /* Raised surface. Also the text color on top of ink. */
+  --color-white: #262040;
+  --color-blush: #30284d;
+  --color-ink: #f4f0fb;
+  --color-muted: #b9b0cf;
+  --color-line: #3a3258;
+  --color-forest: #161226;
+  --color-ads: #ff6b57;
+  --color-pay: #ffc24b;
+  --color-bugs: #a985ff;
+  --color-play: #6cc3f7;
+  --color-ads-ink: #ff6b57;
+  --color-pay-ink: #ffc24b;
+  --color-bugs-ink: #a985ff;
+  --color-play-ink: #6cc3f7;
+  --color-coral: #7a3328;
+  --color-sage: #2f5040;
+  --color-lavender: #4a3d86;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --body-font: var(--font-inter), system-ui, sans-serif;
+  --display-font: var(--font-bricolage), var(--body-font);
+}
+html[lang="he"] {
+  --body-font: var(--font-heebo), var(--font-inter), system-ui, sans-serif;
+  --display-font: var(--font-rubik), var(--body-font);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html { scroll-padding-top: 90px; color-scheme: dark; }
+  /* The opening story on touch screens: one swipe stops at each step. 26px = scroll padding minus the 64px header. */
+  @media (pointer: coarse) { html:has(.story-stop) { scroll-snap-type: y proximity; } }
+  .story-stop { position: absolute; height: 1px; width: 1px; margin-top: 26px; scroll-snap-align: start; scroll-snap-stop: always; }
+  body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--body-font); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--display-font); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
+  html[lang="he"] :is(h1, h2, h3) { letter-spacing: -0.015em; line-height: 1.12; }
+  button, select, a { touch-action: manipulation; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; border-radius: 8px; }
+}
+
+@utility card { background: var(--color-white); border-radius: var(--radius-card); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 40px -24px rgb(0 0 0 / 0.6); padding: clamp(20px, 4vw, 36px); }
+@utility pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 20px; border-radius: 999px; font-weight: 600; }
+@utility wrap { width: 100%; max-width: 1160px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
+@utility num { font-variant-numeric: tabular-nums; }
+@utility display { font-family: var(--display-font); font-weight: 800; letter-spacing: -0.04em; }
+
+/* Soft colored light behind every page, drifting very slowly so the page feels alive without drawing the eye. */
+body::before {
+  content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 82% 8%, rgb(169 133 255 / 0.20), transparent 70%),
+    radial-gradient(34% 30% at 8% 28%, rgb(255 107 87 / 0.10), transparent 70%),
+    radial-gradient(40% 34% at 55% 96%, rgb(108 195 247 / 0.11), transparent 70%);
+  animation: drift 38s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate3d(-4%, 3%, 0) rotate(5deg); } }
+
+/* How far down the page you are, in the four topic colors. */
+.scroll-bar { position: fixed; inset-inline: 0; top: 0; z-index: 60; height: 3px; pointer-events: none; transform-origin: left; transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, var(--color-ads), var(--color-pay), var(--color-bugs), var(--color-play)); }
+[dir="rtl"] .scroll-bar { transform-origin: right; background: linear-gradient(270deg, var(--color-ads), var(--color-pay), var(--color-bugs), var(--color-play)); }
+
+/* Parts of a page rise into place as they scroll into view. Only hidden once the script that shows them is running. */
+[data-reveal] { transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--d, 0) * 70ms); }
+html.fx [data-reveal]:not([data-shown]) { opacity: 0; translate: 0 28px; }
+
+/* A line that draws itself once, on the landing page. */
+.draw-in { animation: draw 1.4s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; transform-origin: left; }
+[dir="rtl"] .draw-in { transform-origin: right; }
+@keyframes draw { from { transform: scaleX(0); } }
+
+/* Arrows drawn for left-to-right; they flip with the page direction. */
+[dir="rtl"] .flip { transform: scaleX(-1); }
+
+/* Labels wait until the dots have reached their new place. */
+.dot-labels { animation: appear 0.25s 0.45s backwards; }
+@keyframes appear { from { opacity: 0; } }
+
+@keyframes shimmer { 50% { opacity: 0.45; } }
+.skeleton { background: var(--color-line); border-radius: 16px; animation: shimmer 1.4s ease-in-out infinite; }
+
+dialog.drawer { margin: 0; margin-inline-start: auto; max-height: none; max-width: none; height: 100dvh; width: min(440px, 100vw); transition: translate 0.25s ease-out; }
+@starting-style { dialog.drawer[open] { translate: 100% 0; } [dir="rtl"] dialog.drawer[open] { translate: -100% 0; } }
+dialog.drawer::backdrop { background: rgb(8 6 16 / 0.6); }
+@media (max-width: 640px) { dialog.drawer { width: 100vw; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }
