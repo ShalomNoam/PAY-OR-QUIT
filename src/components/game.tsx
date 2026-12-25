@@ -1,22 +1,22 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { Key } from "@/i18n";
 import { shareOf, trendOf } from "@/lib/aggregate";
 import { groupBy, type Box, type Scene } from "@/lib/dots";
 import { topicOf, type Action, type Complaint, type Game, type Plan, type Quote, type Report, type Scan } from "@/lib/types";
-import type { Mix } from "@/lib/game-view";
+import type { GameView, Mix } from "@/lib/game-view";
 import type { Voice } from "@/lib/voices";
 import { useFeatures } from "./features";
 import { useLang } from "./lang";
-import { Steps, type Prog } from "./progress";
+import type { Prog } from "./progress";
 import { postSse, RequestError } from "./sse-client";
 import { GameIcon, Stars, Translation, TrendPill } from "./ui";
 import { Legend, Stage, TOPIC_BG, TOPIC_TEXT, toneOf, type Tone } from "./stage";
 import { Story } from "./story";
 
 const SMALL_QUIT = 30;
-export function GameReport({ game, report: r, voices, mix }: { game: Game; report: Report; voices: Voice[]; /** Who the action plan was written from. */ mix: Mix | null }) {
+export function GameReport({ game, report: r, voices, mix, check }: GameView & { check?: ReactNode }) {
   const { t, lang, num, pct, cname } = useLang();
   const top = r.top;
   const d = useMemo(() => {
@@ -64,7 +64,7 @@ export function GameReport({ game, report: r, voices, mix }: { game: Game; repor
 
   return (
     <>
-      <Story steps={steps} end={t(r.plan ? "view.plan" : "view.first")} stage={(step) => d.groups.length > 0 && (
+      <Story steps={steps} beside={check} end={t(r.plan ? "view.plan" : "view.first")} stage={(step) => d.groups.length > 0 && (
         <div className="flex h-full flex-col">
           <div className="mb-3 lg:mb-5"><Legend />{d.restKinds > 0 && <p className="mt-1.5 text-sm text-muted">{t("view.restNote")}</p>}</div>
           <div className="min-h-0 flex-1"><Stage count={voices.length} scene={d.scene} tone={step ? d.focus : d.tone} read={read} label={d.groups.map((g) => `${name(g.id)}: ${size(g.id)}`).join(". ")} box={label} /></div>
@@ -77,7 +77,6 @@ export function GameReport({ game, report: r, voices, mix }: { game: Game; repor
 
 function Decision({ game, r, voices, lang, none, mix }: { game: Game; r: Report; voices: Voice[]; lang: "en" | "he"; none: number; mix: Mix | null }) {
   const { t, num, pct, cname } = useLang();
-  const { refresh } = useFeatures();
   const idea = r.idea;
   const proof = voices.filter((v) => v.reason === r.top?.complaint);
   const main = (r.timelines.play?.points.length ?? 0) >= 2 ? r.timelines.play : r.timelines.appstore;
@@ -107,7 +106,6 @@ function Decision({ game, r, voices, lang, none, mix }: { game: Game; r: Report;
         </details>
       )}
       {none > 0 && <p className="mt-4 text-sm text-muted">{t("view.sideSub", { n: num(none) })}</p>}
-      {refresh && <Check gameId={game.id} />}
     </div>
   );
 }
@@ -156,30 +154,43 @@ function ActionCard({ a, n, gameId }: { a: Action; n: number; gameId: string }) 
   );
 }
 
-function Check({ gameId }: { gameId: string }) {
+/** A game page with a button that looks for new reviews. When the site cannot save, the updated page is kept here, for this visitor only. */
+export function LiveGame(saved: GameView) {
   const { t, num } = useLang();
+  const { refresh } = useFeatures();
   const router = useRouter();
+  const [view, setView] = useState<GameView | null>(null);
   const [at, setAt] = useState<Prog | null>(null);
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   async function run() {
     setNote(null);
     setAt({ step: "fetch" });
     try {
-      await postSse("/api/scan", { gameId }, (e) => {
+      await postSse("/api/scan", { gameId: saved.game.id }, (e) => {
         if (e.event !== "done") return setAt(e.data as Prog);
-        const { scan } = e.data as { scan: Scan };
-        setNote({ text: scan.fresh ? t("scan.fresh", { n: num(scan.fresh) }) : t("scan.noFresh") });
-        if (scan.fresh) router.refresh();
+        const { scan, view } = e.data as { scan: Scan; view?: GameView | null };
+        setNote({ text: !scan.fresh ? t("scan.noFresh") : `${t("scan.fresh", { n: num(scan.fresh) })}${view ? ` ${t("scan.onlyYou")}` : ""}` });
+        if (view) setView(view);
+        else if (scan.fresh) router.refresh();
       });
     } catch (e) {
       setNote({ bad: true, text: e instanceof RequestError ? t(`err.${e.code}` as Key, e.vars) : t("err.generic") });
     }
     setAt(null);
   }
+  const shown = view ?? saved;
+  const step = at && at.step !== "done" ? t(`scan.${at.step}` as Key) : null;
+  const text = step ?? note?.text;
   return (
-    <div className="mt-10 flex flex-wrap items-center gap-4">
-      <button type="button" onClick={run} disabled={!!at} className="pill border border-ink/35 disabled:opacity-60">{t(at ? "scan.running" : "scan.now")}</button>
-      {at ? <Steps steps={["fetch", "classify", "compare", "done"]} at={at} /> : note && <p role={note.bad ? "alert" : "status"}>{note.text}</p>}
-    </div>
+    <>
+      <GameReport key={shown.report.builtAt} {...shown} check={refresh && <button type="button" onClick={run} disabled={!!at} className="pill border border-ink/35 disabled:opacity-60">{t(at ? "scan.running" : "scan.now")}</button>} />
+      {/* Floats over the page: on a phone the first screen has no room left for another line. */}
+      <div className="pointer-events-none fixed inset-x-4 top-20 z-40 flex justify-center">
+        <p role={note?.bad ? "alert" : "status"} className={text ? "pointer-events-auto flex items-center gap-4 rounded-2xl border border-ink/20 bg-white px-5 py-3 text-[15px] shadow-xl" : "sr-only"}>
+          {text}
+          {!step && note && <button type="button" onClick={() => setNote(null)} aria-label={t("scan.close")} className="-me-2 grid size-9 shrink-0 place-items-center text-xl">×</button>}
+        </p>
+      </div>
+    </>
   );
 }

@@ -50,6 +50,9 @@ export function compareScan(gameId: string, latest: Review[], older: Review[], c
   };
 }
 
+/** Labels of new reviews this server cannot save, kept while it runs so a second scan does not pay for them again. */
+const unsaved = new Map<string, Classification>();
+
 export async function scanGame(gameId: string, send: Send) {
   const db = storage();
   const [game, report] = await Promise.all([db.game(gameId), db.report(gameId)]);
@@ -70,16 +73,27 @@ export async function scanGame(gameId: string, send: Send) {
   const fresh = latest.filter((r) => !known.has(r.id));
 
   send("step", { step: "classify", count: fresh.length });
-  const newCls = await label(latest.filter((r) => !labeled.has(r.id)), report.engine, gameId);
+  const save = canSave(process.env);
+  const unlabeled = latest.filter((r) => !labeled.has(r.id));
+  const kept = unlabeled.flatMap((r) => unsaved.get(r.id) ?? []);
+  const newCls = [...kept, ...(await label(unlabeled.filter((r) => !unsaved.has(r.id)), report.engine, gameId))];
 
   send("step", { step: "compare" });
   const cls = [...oldCls.filter((c) => c.engine === report.engine), ...newCls];
   const ids = new Set(latest.map((r) => r.id));
   const platform = latest[0]?.platform;
   const scan = compareScan(gameId, latest, stored.filter((r) => !ids.has(r.id) && r.platform === platform), cls, fresh.length);
+  const next = buildReport(gameId, [...stored, ...fresh], cls, { engine: report.engine, aiIdea: report.aiIdea, plan: report.plan, lastScanAt: scan.at });
+  if (!save) {
+    // Nothing can be saved here, so the visitor gets the updated page itself.
+    for (const c of newCls) unsaved.set(c.reviewId, c);
+    // The plan was written before this scan, so who it was based on is counted from the saved reviews only.
+    const mix = report.plan ? sampleMix(planReviews(join(stored, oldCls), report.plan.read)) : null;
+    const view: GameView = { game, report: publicReport(next), voices: voicesIn(next, join([...stored, ...fresh], cls)), mix };
+    return send("done", { scan, view: fresh.length ? view : null });
+  }
   if (fresh.length) await db.saveReviews(gameId, fresh);
   if (newCls.length) await db.saveClassifications(gameId, newCls);
-  const next = buildReport(gameId, [...stored, ...fresh], cls, { engine: report.engine, aiIdea: report.aiIdea, plan: report.plan, lastScanAt: scan.at });
   await Promise.all([db.saveScan(scan), db.saveReport(next)]);
   send("done", { scan });
 }

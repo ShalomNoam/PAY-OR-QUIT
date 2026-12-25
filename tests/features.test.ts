@@ -8,11 +8,11 @@ describe("features", () => {
     expect(canSave({ VERCEL: "1", ...db })).toBe(true);
     expect(canSave({})).toBe(true);
   });
-  it("hides what would fail on Vercel", () => {
+  it("hides what would fail without a key", () => {
     expect(featuresOf({ VERCEL: "1" })).toEqual({ translate: false, refresh: false });
-    expect(featuresOf({ VERCEL: "1", ANTHROPIC_API_KEY: "x" })).toEqual({ translate: true, refresh: false });
+    expect(featuresOf({ VERCEL: "1", ANTHROPIC_API_KEY: "x" })).toEqual({ translate: true, refresh: true });
   });
-  it("shows everything with a key and somewhere to save", () => {
+  it("shows everything with a key", () => {
     expect(featuresOf({ ANTHROPIC_API_KEY: "x" })).toEqual({ translate: true, refresh: true });
     expect(featuresOf({ VERCEL: "1", ANTHROPIC_API_KEY: "x", ...db })).toEqual({ translate: true, refresh: true });
   });
