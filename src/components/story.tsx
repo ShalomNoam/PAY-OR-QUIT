@@ -9,7 +9,7 @@ const STAY = 900;
  * A few short steps beside one stage that stays in place. Scrolling, or the button, moves between them.
  * `slow` gives every step more room, stops one hard scroll at the next step, and holds the last one.
  */
-export function Story({ steps, stage, end, slow, beside }: { slow?: boolean; steps: { id: string; text: ReactNode }[]; stage: (step: number) => ReactNode; /** Button text on the last step: what comes after the story. */ end: string; /** Shown next to the "continue" link, on the first step only. */ beside?: ReactNode }) {
+export function Story({ steps, stage, end, slow, beside }: { slow?: boolean; steps: { id: string; text: ReactNode }[]; stage: (step: number) => ReactNode; /** Button text on the last step: what comes after the story. */ end: string; /** Shown next to the "continue" link, on every step. */ beside?: ReactNode }) {
   const { t } = useLang();
   const box = useRef<HTMLElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
@@ -141,9 +141,9 @@ export function Story({ steps, stage, end, slow, beside }: { slow?: boolean; ste
             <div className="grid">
               {steps.map((s, i) => <div key={s.id} inert={i !== at} className={`col-start-1 row-start-1 transition-opacity ${i === at ? "duration-200" : "pointer-events-none opacity-0 duration-100"}`}>{s.text}</div>)}
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 lg:mt-6">
+            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 sm:gap-x-5 lg:mt-6">
               <button type="button" onClick={next} className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4">{at === n - 1 ? end : t("view.next")}<span aria-hidden="true">↓</span></button>
-              {beside && <div inert={at !== 0} className={at === 0 ? "" : "invisible"}>{beside}</div>}
+              {beside}
             </div>
           </div>
           <div className="min-h-0">{stage(at)}</div>

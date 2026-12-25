@@ -70,12 +70,12 @@ export function GameReport({ game, report: r, voices, mix, check }: GameView & {
           <div className="min-h-0 flex-1"><Stage count={voices.length} scene={d.scene} tone={step ? d.focus : d.tone} read={read} label={d.groups.map((g) => `${name(g.id)}: ${size(g.id)}`).join(". ")} box={label} /></div>
         </div>
       )} />
-      <div className="wrap pb-10"><Decision game={game} r={r} voices={voices} lang={lang} none={d.none} mix={mix} /></div>
+      <div className="wrap pb-10"><Decision game={game} r={r} voices={voices} lang={lang} none={d.none} mix={mix} check={check} /></div>
     </>
   );
 }
 
-function Decision({ game, r, voices, lang, none, mix }: { game: Game; r: Report; voices: Voice[]; lang: "en" | "he"; none: number; mix: Mix | null }) {
+function Decision({ game, r, voices, lang, none, mix, check }: { check?: ReactNode; game: Game; r: Report; voices: Voice[]; lang: "en" | "he"; none: number; mix: Mix | null }) {
   const { t, num, pct, cname } = useLang();
   const idea = r.idea;
   const proof = voices.filter((v) => v.reason === r.top?.complaint);
@@ -83,6 +83,7 @@ function Decision({ game, r, voices, lang, none, mix }: { game: Game; r: Report;
   const trend = r.top ? trendOf(main, r.top.complaint) : null;
   return (
     <div className="pt-10">
+      {check && <div className="mb-8">{check}</div>}
       {r.plan ? <ActionPlan plan={r.plan} gameId={game.id} mix={mix} leaving={voices.length} /> : idea && (
         <section data-reveal aria-labelledby="first" className="rounded-[28px] bg-white p-6 sm:p-9">
           <h2 id="first" className="text-lg !font-semibold !tracking-normal text-muted">{t("view.first")}</h2>
@@ -183,7 +184,7 @@ export function LiveGame(saved: GameView) {
   const text = step ?? note?.text;
   return (
     <>
-      <GameReport key={shown.report.builtAt} {...shown} check={refresh && <button type="button" onClick={run} disabled={!!at} className="pill border border-ink/35 disabled:opacity-60">{t(at ? "scan.running" : "scan.now")}</button>} />
+      <GameReport key={shown.report.builtAt} {...shown} check={refresh && <button type="button" onClick={run} disabled={!!at} className="pill whitespace-nowrap border border-ink/35 disabled:opacity-60 max-sm:!px-3 max-sm:!text-sm">{t(at ? "scan.running" : "scan.now")}</button>} />
       {/* Floats over the page: on a phone the first screen has no room left for another line. */}
       <div className="pointer-events-none fixed inset-x-4 top-20 z-40 flex justify-center">
         <p role={note?.bad ? "alert" : "status"} className={text ? "pointer-events-auto flex items-center gap-4 rounded-2xl border border-ink/20 bg-white px-5 py-3 text-[15px] shadow-xl" : "sr-only"}>
